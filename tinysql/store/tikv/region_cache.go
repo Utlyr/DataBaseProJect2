@@ -457,8 +457,26 @@ func (c *RegionCache) LocateRegionByID(bo *Backoffer, regionID uint64) (*KeyLoca
 // Help function `RegionCache.LocateKey`
 func (c *RegionCache) GroupKeysByRegion(bo *Backoffer, keys [][]byte, filter func(key, regionStartKey []byte) bool) (map[RegionVerID][][]byte, RegionVerID, error) {
 	// YOUR CODE HERE (lab3).
-	panic("YOUR CODE HERE")
-	return nil, RegionVerID{}, nil
+	//panic("YOUR CODE HERE")
+	groupsmap := make(map[RegionVerID][][]byte)
+	var firstId RegionVerID
+	var hasFrist bool = false
+	for _, key := range keys {
+		keyRange, err := c.LocateKey(bo, key)
+		if err != nil {
+			return nil, RegionVerID{}, err
+		}
+		//过滤不想要的key
+		if filter != nil && filter(key, keyRange.StartKey) {
+			continue
+		}
+		if !hasFrist {
+			firstId = keyRange.Region
+			hasFrist = true
+		}
+		groupsmap[keyRange.Region] = append(groupsmap[keyRange.Region], key)
+	}
+	return groupsmap, firstId, nil
 }
 
 // ListRegionIDsInKeyRange lists ids of regions in [start_key,end_key].
